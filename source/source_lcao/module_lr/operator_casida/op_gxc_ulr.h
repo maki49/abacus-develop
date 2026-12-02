@@ -94,11 +94,7 @@ namespace LR
 
             double** rho1 = nullptr;
             LR_Util::_allocate_2order_nested_ptr(rho1, 2, nrxx_);
-            for (int is: {0, 1})
-            {
-                ModuleBase::GlobalFunc::ZEROS(rho1[is], nrxx_);
-            }
-            ModuleGint::cal_gint_rho(dm.get_dmr_vec(), 2, rho1, false);
+            ModuleGint::cal_gint_rho(dm.get_dmr_vec(), 2, rho1, false, ModuleGint::DensityOutput::overwrite);
 
             // 2. one potential per output spin, then AO -> MO.
             // The V(R) container is real, so for complex T only the gamma-only case is right --

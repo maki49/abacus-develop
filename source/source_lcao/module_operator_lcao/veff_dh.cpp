@@ -270,9 +270,9 @@ void Veff<OperatorLCAO<TK, TR>>::cal_dH(std::array<std::vector<hamilt::HContaine
                         // but only stored into dhR on the rank that owns the orbital pair (Umu,Vnu)
 
                         // effective charge density rho(r) = phi_Umu(r) * phi_Vnu(r) by Gint
-                        for (int is = 0; is < PARAM.inp.nspin; ++is)
+                        for (int is = 1; is < PARAM.inp.nspin; ++is)
                             ModuleBase::GlobalFunc::ZEROS(chr.rho[is], chr.nrxx);
-                        ModuleGint::cal_gint_rho(dm_vec, 1, chr.rho, false);
+                        ModuleGint::cal_gint_rho(dm_vec, 1, chr.rho, false, ModuleGint::DensityOutput::overwrite);
 
                         // Hellmann-Feynman local force on every atom I from this pair density
                         forcelc.zero_out();

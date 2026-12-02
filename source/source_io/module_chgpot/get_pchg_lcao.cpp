@@ -65,14 +65,9 @@ void Get_pchg_lcao::begin_gamma(const UnitCell& ucell,
         module_dm::DensityMatrix<double, double> DM(&para_orb_, nspin_);
         module_dm::dm_from_psi(&para_orb_, state_weights, *psi_gamma_, DM);
 
-        for (int is = 0; is < nspin_; ++is)
-        {
-            std::fill(rho[is].begin(), rho[is].end(), 0.0);
-        }
-
         DM.init_dmr(&grid_driver, &ucell);
         DM.cal_dmr(-1);
-        ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data());
+        ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data(), true, ModuleGint::DensityOutput::overwrite);
 
         for (int is = 0; is < nspin_; ++is)
         {
@@ -157,15 +152,10 @@ void Get_pchg_lcao::begin_k(const ModulePW::PW_Basis& rho_pw,
             // Write each physical k point separately.
             for (int ik = 0; ik < nk_output; ++ik)
             {
-                for (int is = 0; is < nspin_; ++is)
-                {
-                    std::fill(rho[is].begin(), rho[is].end(), 0.0);
-                }
-
                 DM.init_dmr(&grid_driver, &ucell);
                 // Transform only the requested real k point to avoid summing different k contributions.
                 DM.cal_dmr(ik);
-                ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data());
+                ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data(), true, ModuleGint::DensityOutput::overwrite);
 
                 for (int is = 0; is < nspin_; ++is)
                 {
@@ -180,15 +170,10 @@ void Get_pchg_lcao::begin_k(const ModulePW::PW_Basis& rho_pw,
         }
         else
         {
-            for (int is = 0; is < nspin_; ++is)
-            {
-                std::fill(rho[is].begin(), rho[is].end(), 0.0);
-            }
-
             DM.init_dmr(&grid_driver, &ucell);
             // The no-argument transform sums all local k-point contributions into one density.
             DM.cal_dmr(-1);
-            ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data());
+            ModuleGint::cal_gint_rho(DM.get_dmr_vec(), nspin_, rho_pointers.data(), true, ModuleGint::DensityOutput::overwrite);
 
             // Symmetrize only the merged density, using coupled spin rotations for nspin=4.
             if (needs_symmetry)

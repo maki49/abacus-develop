@@ -13,22 +13,22 @@ template<typename T>
 void LR_Density<T>::dm_to_density(module_dm::DensityMatrix<double, double>& dm, double** density)
 {
     ModuleBase::TITLE("LR_Density", "dm_to_density");
-    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), 1, density, false);
+    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), 1, density, false, ModuleGint::DensityOutput::overwrite);
 }
 
 template<typename T>
 void LR_Density<T>::dm_to_density(module_dm::DensityMatrix<std::complex<double>, std::complex<double>>& dm, double** density)
 {
     ModuleBase::TITLE("LR_Density", "dm_to_density");
-    auto dm_to_density_real = [this, &dm, density](const char& part) -> void
+    auto dm_to_density_real = [this, &dm, density](const char& part, ModuleGint::DensityOutput output) -> void
         {
             module_dm::DensityMatrix<std::complex<double>, double> dm_real(&pmat_, 1, kv_.kvec_d, nk_);
             LR_Util::initialize_DMR<std::complex<double>, double>(dm_real, pmat_, ucell_, gd_, orb_cutoff_);
             LR_Util::get_DMR_real_imag_part(dm, dm_real, part);
-            ModuleGint::cal_gint_rho(dm_real.get_dmr_vec(), 1, density, false);  // add-on
+            ModuleGint::cal_gint_rho(dm_real.get_dmr_vec(), 1, density, false, output);
         };
-    dm_to_density_real('R');
-    dm_to_density_real('I');
+    dm_to_density_real('R', ModuleGint::DensityOutput::overwrite);
+    dm_to_density_real('I', ModuleGint::DensityOutput::accumulate);
 }
 
 template<typename T>
@@ -58,7 +58,6 @@ template<typename T>
 void LR_Density<T>::cal_eh_density_single_state(const T* const X_istate, const int ispin, double** density)
 {
     ModuleBase::TITLE("LR_Density", "cal_eh_density_single_state");
-    ModuleBase::GlobalFunc::ZEROS(density[0], this->pgrid_.get_nrxx());
     // 1. calculate the density matrix in AO basis
     // Closed-shell singlet and triplet amplitudes both use the spin-up KS orbitals.
     // ispin selects the response window; the caller supplies the output label.

@@ -87,6 +87,16 @@ void cal_gint_rho(
     cal_gint_rho(info, dm_vec, nspin, rho, is_dm_symm);
 }
 
+void cal_gint_rho(const std::vector<HContainer<double> *> &dm_vec, int nspin, double **rho,
+                  bool is_dm_symm, DensityOutput output)
+{
+    ModuleBase::timer::start("Gint", "cal_gint_rho");
+    const GintInfo &info = Gint::get_gint_info();
+    const auto local = prepare_grid_dm(info, dm_vec, nspin);
+    cal_gint_rho_local(info, local, rho, is_dm_symm, output);
+    ModuleBase::timer::end("Gint", "cal_gint_rho");
+}
+
 void cal_gint_drho(
     const std::vector<HContainer<double> *> &dm_vec,
     const int nspin,

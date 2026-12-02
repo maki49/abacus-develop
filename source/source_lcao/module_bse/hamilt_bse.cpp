@@ -554,8 +554,7 @@ void HamiltBSE<double>::grid_calculation(hamilt::HContainer<double>& VR) const
     const int& nrxx = this->pot.lock()->nrxx;
 
     LR_Util::_allocate_2order_nested_ptr(rho_trans, 1, nrxx); // nspin=1 for transition density
-    ModuleBase::GlobalFunc::ZEROS(rho_trans[0], nrxx);
-    ModuleGint::cal_gint_rho(this->DM_trans->get_dmr_vec(), 1, rho_trans, false);
+    ModuleGint::cal_gint_rho(this->DM_trans->get_dmr_vec(), 1, rho_trans, false, ModuleGint::DensityOutput::overwrite);
 
     // 4.2. v_hxc = f_hxc * rho_trans
     ModuleBase::matrix vr_hxc(1, nrxx);   //grid
@@ -592,8 +591,7 @@ void HamiltBSE<std::complex<double>>::grid_calculation(hamilt::HContainer<std::c
             const int& nrxx = this->pot.lock()->nrxx;
 
             LR_Util::_allocate_2order_nested_ptr(rho_trans, 1, nrxx); // nspin=1 for transition density
-            ModuleBase::GlobalFunc::ZEROS(rho_trans[0], nrxx);
-            ModuleGint::cal_gint_rho(DM_trans_real_imag.get_dmr_vec(), 1, rho_trans, false);
+            ModuleGint::cal_gint_rho(DM_trans_real_imag.get_dmr_vec(), 1, rho_trans, false, ModuleGint::DensityOutput::overwrite);
 
             // 4.2. v_hxc = f_hxc * rho_trans
             ModuleBase::matrix vr_hxc(1, nrxx);   //grid

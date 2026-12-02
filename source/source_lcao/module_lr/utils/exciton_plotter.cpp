@@ -488,11 +488,7 @@ void ExcitonPlotter<T>::plot_average_density(const int istate, const std::string
 
     double** rho_result = nullptr;
     LR_Util::_allocate_2order_nested_ptr(rho_result, this->nspin_x, this->rho_basis.nrxx);
-    for (int is = 0; is < this->nspin_x; ++is)
-    {
-        ModuleBase::GlobalFunc::ZEROS(rho_result[is], this->rho_basis.nrxx);
-    }
-    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), this->nspin_x, rho_result, false);
+    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), this->nspin_x, rho_result, false, ModuleGint::DensityOutput::overwrite);
 
     for (int is = 0; is < this->nspin_x; ++is)
     {

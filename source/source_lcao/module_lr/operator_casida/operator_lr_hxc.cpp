@@ -116,11 +116,10 @@ namespace LR
         std::vector<std::vector<double>>& density = density_cache[&this->DM_trans];
         if (density.empty())
         {
-            const std::vector<double> zeros(nrxx, 0.0);
-            density.assign(1, zeros);  // nspin=1 for transition density
+            density.emplace_back(nrxx);  // nspin=1 for transition density
             double* rho = density[0].data();
             const std::vector<hamilt::HContainer<double>*>& dmr = this->DM_trans.get_dmr_vec();
-            ModuleGint::cal_gint_rho(dmr, 1, &rho, false);
+            ModuleGint::cal_gint_rho(dmr, 1, &rho, false, ModuleGint::DensityOutput::overwrite);
         }
         // 3. v_hxc = f_hxc * rho_trans, evaluated separately for each output spin
         double* rho = density[0].data();
@@ -148,16 +147,16 @@ namespace LR
         {
             module_dm::DensityMatrix<std::complex<double>, double> dm_real_imag(&pmat, 1, kv.kvec_d, nk);
             dm_real_imag.init_dmr(*this->hR);
-            const std::vector<double> zeros(nrxx, 0.0);
-            density.assign(nparts, zeros);
+            density.resize(nparts);
             for (int ipart = 0; ipart < nparts; ++ipart)
             {
                 const char part = ipart == 0 ? 'R' : 'I';
                 LR_Util::get_DMR_real_imag_part(this->DM_trans, dm_real_imag, part);
                 // nspin=1 for each real/imaginary transition-density component
+                density[ipart].resize(nrxx);
                 double* rho = density[ipart].data();
                 const std::vector<hamilt::HContainer<double>*>& dmr = dm_real_imag.get_dmr_vec();
-                ModuleGint::cal_gint_rho(dmr, 1, &rho, false);
+                ModuleGint::cal_gint_rho(dmr, 1, &rho, false, ModuleGint::DensityOutput::overwrite);
             }
         }
 

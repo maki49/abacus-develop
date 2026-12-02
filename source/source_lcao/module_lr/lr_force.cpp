@@ -43,7 +43,7 @@ namespace LR
         // 1. Using a (private) `allocate_rho` to control whether to delete will definately cause memory leak here. No need for such judgement.
         // 2. Charge-dependent interfaces need refactor: only rhopw_ and rho dependence are enough.
 
-        ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_dm, chr_out.rho, false);
+        ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_dm, chr_out.rho, false, ModuleGint::DensityOutput::overwrite);
         // if (nspin_dm == 1 && nspin_global == 2), chr_out.rho[1][irxx]=0 has been set in Charge::allocate()
     }
 

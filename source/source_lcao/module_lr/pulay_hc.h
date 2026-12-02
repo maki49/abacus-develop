@@ -87,8 +87,7 @@ ModuleBase::matrix cal_pulay_fs(
     double** rho;
     const int& nrxx = pot->nrxx;
     LR_Util::_allocate_2order_nested_ptr(rho, nspin_gint, nrxx);
-    ModuleBase::GlobalFunc::ZEROS(rho[0], nrxx);
-    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_gint, rho, false);
+    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_gint, rho, false, ModuleGint::DensityOutput::overwrite);
 
     // 2. v_hxc = f_hxc * rho
     ModuleBase::matrix vr_hxc(1, nrxx);   //grid
@@ -130,11 +129,7 @@ ModuleBase::matrix cal_pulay_fs_openshell(
     double** rho;
     const int& nrxx = pot->nrxx;
     LR_Util::_allocate_2order_nested_ptr(rho, nspin_dm, nrxx);
-    for (int is = 0; is < nspin_dm; ++is)
-    {
-        ModuleBase::GlobalFunc::ZEROS(rho[is], nrxx);
-    }
-    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_dm, rho, false);
+    ModuleGint::cal_gint_rho(dm.get_dmr_vec(), nspin_dm, rho, false, ModuleGint::DensityOutput::overwrite);
 
     // 2. $v_\sigma=\sum_{\sigma'}f^{\sigma\sigma'}\rho_{\sigma'}$
     std::vector<ModuleBase::matrix> vr_hxc(nspin_dm, ModuleBase::matrix(1, nrxx));

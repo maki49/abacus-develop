@@ -45,6 +45,10 @@ void cal_gint_rho(
     double **rho,
     bool is_dm_symm = true);
 
+// Explicit output mode for a distributed AO density matrix, including nonsymmetric response densities.
+void cal_gint_rho(const std::vector<HContainer<double> *> &dm_vec, int nspin, double **rho,
+                  bool is_dm_symm, DensityOutput output);
+
 // Each spin buffer uses the contiguous (atom pair, R) layout of info.get_hr<double>().
 // Input storage is borrowed for the duration of the call.
 void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,

@@ -71,7 +71,7 @@ void validate_gint_drho(const UnitCell& ucell,
     // rho via Gint
     std::vector<double> rho(nrxx, 0.0);
     double* rho_p[1] = {rho.data()};
-    ModuleGint::cal_gint_rho(dm_vec, 1, rho_p, false);
+    ModuleGint::cal_gint_rho(dm_vec, 1, rho_p, false, ModuleGint::DensityOutput::overwrite);
 
     // grad rho via FFT
     std::vector<ModuleBase::Vector3<double>> gradrho(nrxx);
