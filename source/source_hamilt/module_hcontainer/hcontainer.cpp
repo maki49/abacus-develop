@@ -323,6 +323,19 @@ bool HContainer<T>::same_layout(const AtomPair<T> &atom_pair) const
 template <typename T>
 void HContainer<T>::allocate(T *data_array, bool is_zero)
 {
+    const bool clear_values = data_array == nullptr || is_zero;
+    allocate_storage(data_array, clear_values);
+}
+
+template <typename T>
+void HContainer<T>::allocate_for_overwrite()
+{
+    allocate_storage(nullptr, false);
+}
+
+template <typename T>
+void HContainer<T>::allocate_storage(T *data_array, bool clear_values)
+{
     size_t nnr = this->get_nnr();
     if (this->allocated)
     { // delete existed memory of this->wrapper_pointer
@@ -344,17 +357,16 @@ void HContainer<T>::allocate(T *data_array, bool is_zero)
             ModuleBase::Memory::record("HContainer", (long long)this->allocated_size, true);
         }
         this->wrapper_pointer = new T[nnr];
-        ModuleBase::GlobalFunc::ZEROS(this->wrapper_pointer, nnr);
         data_array = this->wrapper_pointer;
     }
     else
     {
         // use data_array to replace this->wrapper_pointer
         this->wrapper_pointer = data_array;
-        if (is_zero)
-        {
-            ModuleBase::GlobalFunc::ZEROS(this->wrapper_pointer, nnr);
-        }
+    }
+    if (clear_values)
+    {
+        ModuleBase::GlobalFunc::ZEROS(data_array, nnr);
     }
     for (int it = 0; it < this->atom_pairs.size(); it++)
     {

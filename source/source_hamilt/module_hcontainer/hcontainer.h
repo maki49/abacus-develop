@@ -233,6 +233,9 @@ class HContainer
      */
     void allocate(T *data_array = nullptr, bool if_zero = false);
 
+    // Allocate owned blocks whose values will all be written before use.
+    void allocate_for_overwrite();
+
     /**
      * @brief set values of all <IJR> matrix to zero
      */
@@ -527,6 +530,8 @@ class HContainer
     int get_nbasis() const;
 
   private:
+    void allocate_storage(T *data_array, bool clear_values);
+
     // i-j atom pairs, sorted by matrix of (atom_i, atom_j)
     std::vector<AtomPair<T>> atom_pairs;
 

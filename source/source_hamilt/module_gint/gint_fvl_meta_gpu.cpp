@@ -49,11 +49,12 @@ void Gint_fvl_meta_gpu::transfer_cpu_to_gpu_()
     }
     if (isforce_)
     {
-        fvl_d_ = CudaMemWrapper<double>(gint_info_->get_nat() * 3, 0, true);
+        const size_t force_size = gint_info_->get_nat() * 3;
+        fvl_d_ = CudaMemWrapper<double>::for_readback(force_size);
     }
     if (isstress_)
     {
-        svl_d_ = CudaMemWrapper<double>(6, 0, true);
+        svl_d_ = CudaMemWrapper<double>::for_readback(6);
     }
 }
 

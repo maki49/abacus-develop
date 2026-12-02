@@ -23,7 +23,7 @@ void Gint_vl_metagga_gpu::cal_gint()
 // Private functions
 //========================
 
-void Gint_vl_metagga_gpu::init_hr_gint_() { hr_gint_ = gint_info_->get_hr<double>(); }
+void Gint_vl_metagga_gpu::init_hr_gint_() { hr_gint_ = gint_info_->get_hr_for_overwrite(); }
 
 void Gint_vl_metagga_gpu::transfer_cpu_to_gpu_()
 {

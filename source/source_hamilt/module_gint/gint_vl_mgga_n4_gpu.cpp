@@ -23,7 +23,7 @@ void Gint_vl_metagga_nspin4_gpu::init_hr_gint_()
     hr_gint_part_.resize(nspin_);
     for (int i = 0; i < nspin_; i++)
     {
-        hr_gint_part_[i] = gint_info_->get_hr<double>();
+        hr_gint_part_[i] = gint_info_->get_hr_for_overwrite();
     }
 }
 

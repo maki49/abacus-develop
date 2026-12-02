@@ -48,6 +48,26 @@ class HContainerTest : public ::testing::Test
     hamilt::HContainer<double> *HR;
 };
 
+TEST_F(HContainerTest, allocate_for_overwrite)
+{
+    HR->allocate_for_overwrite();
+    const size_t nnr = HR->get_nnr();
+    ASSERT_GT(nnr, 0u);
+    for (size_t i = 0; i < nnr; ++i)
+    {
+        HR->get_wrapper()[i] = i + 1;
+    }
+    EXPECT_EQ(HR->get_atom_pair(0, 0).get_pointer(0)[0], 1.0);
+    EXPECT_EQ(HR->get_atom_pair(2, 2).get_pointer(0)[3], nnr);
+
+    // Existing owned allocation also clears values when called with its defaults.
+    HR->allocate();
+    for (size_t i = 0; i < nnr; ++i)
+    {
+        EXPECT_EQ(HR->get_wrapper()[i], 0.0);
+    }
+}
+
 // using TEST_F to test HContainer::insert_pair
 TEST_F(HContainerTest, insert_pair)
 {

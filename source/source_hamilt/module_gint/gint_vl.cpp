@@ -40,7 +40,11 @@ static void project_vl(const GintInfo &info, const double *vr_eff, const HContai
 
 void cal_gint_vl(const GintInfo &info, const double *vr_eff, HContainer<double> *hR)
 {
+#ifdef __CUDA
+    auto local = info.use_gpu() ? info.get_hr_for_overwrite() : info.get_hr<double>();
+#else
     auto local = info.get_hr<double>();
+#endif
     project_vl(info, vr_eff, local, local.get_wrapper(), false);
     hr_gint_to_hR(local, *hR);
 }

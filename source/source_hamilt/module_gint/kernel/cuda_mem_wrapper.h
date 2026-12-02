@@ -66,6 +66,15 @@ class CudaMemWrapper
         CHECK_CUDA(cudaMemset(device_ptr_, 0, size_ * sizeof(T)));
     }
 
+    // The device accumulator starts at zero. Its pinned mirror is filled by readback.
+    static CudaMemWrapper for_readback(size_t size)
+    {
+        CudaMemWrapper buffer(size, 0, false);
+        CHECK_CUDA(cudaMallocHost((void **)&buffer.host_ptr_, size * sizeof(T)));
+        buffer.malloc_host_ = true;
+        return buffer;
+    }
+
     ~CudaMemWrapper() { free(); }
 
     void copy_host_to_device_sync(size_t size)

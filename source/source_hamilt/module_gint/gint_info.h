@@ -91,17 +91,32 @@ class GintInfo
     template <typename T>
     HContainer<T> get_hr(int npol = 1) const
     {
+        auto hr = make_hr_layout<T>(npol);
+        hr.allocate(nullptr, true);
+        return hr;
+    }
+
+    // Host destination for a full device-to-host copy of the local AO blocks.
+    HContainer<double> get_hr_for_overwrite() const
+    {
+        auto hr = make_hr_layout<double>(1);
+        hr.allocate_for_overwrite();
+        return hr;
+    }
+
+  private:
+    template <typename T>
+    HContainer<T> make_hr_layout(int npol) const
+    {
         auto hr = HContainer<T>(ucell_->nat);
         if (gamma_only_)
         {
             hr.fix_gamma();
         }
         hr.insert_ijrs(&ijr_info_, *ucell_, npol);
-        hr.allocate(nullptr, true);
         return hr;
     }
 
-  private:
     GintInfo() = default;
 
     // initialize the atoms
