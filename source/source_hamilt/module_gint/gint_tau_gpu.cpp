@@ -9,7 +9,7 @@ namespace ModuleGint
 {
 
 void cal_tau_gpu_local(const GintInfo &info, const std::vector<HContainer<double>> &dm,
-                       double **kin, double **rho)
+                       double **kin, double **rho, DensityOutput output)
 {
     const int device = info.get_dev_id();
     const GintDeviceGuard guard(device);
@@ -25,6 +25,11 @@ void cal_tau_gpu_local(const GintInfo &info, const std::vector<HContainer<double
     for (int is = 0; is < nspin; ++is)
     {
         kin_device[is] = CudaMemWrapper<double>(nrxx, 0, false);
+        if (output == DensityOutput::accumulate)
+        {
+            CHECK_CUDA(cudaMemcpy(kin_device[is].get_device_ptr(), kin[is],
+                                  nrxx * sizeof(double), cudaMemcpyHostToDevice));
+        }
         const auto nnr = dm[is].get_nnr();
         if (nnr != 0)
         {
@@ -36,7 +41,7 @@ void cal_tau_gpu_local(const GintInfo &info, const std::vector<HContainer<double
     }
     if (rho)
     {
-        cal_rho_gpu_device(info, dm.front(), values, rho, true);
+        cal_rho_gpu_device(info, dm.front(), values, rho, true, output);
     }
 #pragma omp parallel num_threads(info.get_streams_num())
     {

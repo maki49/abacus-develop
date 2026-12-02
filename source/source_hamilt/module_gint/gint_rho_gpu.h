@@ -8,11 +8,11 @@ namespace ModuleGint
 {
 template <typename Real>
 void cal_rho_gpu(const GintInfo &info, const HContainer<double> &layout,
-                 const std::vector<const Real *> &values, double **rho, bool is_dm_symm);
+                 const std::vector<const Real *> &values, double **rho, bool is_dm_symm, DensityOutput output);
 // Device pointers on info's CUDA device, ready for contraction.
 template <typename Real>
 void cal_rho_gpu_device(const GintInfo &info, const HContainer<double> &layout,
-                        const std::vector<const Real *> &device_values, double **rho, bool is_dm_symm);
+                        const std::vector<const Real *> &device_values, double **rho, bool is_dm_symm, DensityOutput output);
 } // namespace ModuleGint
 
 #endif

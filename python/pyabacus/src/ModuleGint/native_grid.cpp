@@ -342,13 +342,13 @@ void NativeGrid::vl(const double *potential, double *values)
 
 void NativeGrid::rho(const double *values, double *density, bool symmetric) const
 {
-    std::fill_n(density, info_->get_local_mgrid_num(), 0.0);
     if (size_ == 0)
     {
+        std::fill_n(density, info_->get_local_mgrid_num(), 0.0);
         return;
     }
     const std::vector<const double *> dm{values};
-    ModuleGint::cal_gint_rho_local(*info_, matrix_, dm, &density, symmetric);
+    ModuleGint::cal_gint_rho_local(*info_, matrix_, dm, &density, symmetric, ModuleGint::DensityOutput::overwrite);
 }
 
 void NativeGrid::dvlocal(const double *potential, double *values) const

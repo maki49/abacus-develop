@@ -9,7 +9,7 @@ namespace ModuleGint
 
 template <typename Real>
 void cal_rho_gpu(const GintInfo &info, const HContainer<double> &layout,
-                 const std::vector<const Real *> &values, double **rho, bool is_dm_symm)
+                 const std::vector<const Real *> &values, double **rho, bool is_dm_symm, DensityOutput output)
 {
     const int device = info.get_dev_id();
     const GintDeviceGuard guard(device);
@@ -23,12 +23,12 @@ void cal_rho_gpu(const GintInfo &info, const HContainer<double> &layout,
         device_values[is] = buffers[is].get_device_ptr();
         CHECK_CUDA(cudaMemcpy(buffers[is].get_device_ptr(), values[is], nnr * sizeof(Real), cudaMemcpyHostToDevice));
     }
-    cal_rho_gpu_device(info, layout, device_values, rho, is_dm_symm);
+    cal_rho_gpu_device(info, layout, device_values, rho, is_dm_symm, output);
 }
 
 template <typename Real>
 void cal_rho_gpu_device(const GintInfo &info, const HContainer<double> &layout,
-                        const std::vector<const Real *> &device_values, double **rho, bool is_dm_symm)
+                        const std::vector<const Real *> &device_values, double **rho, bool is_dm_symm, DensityOutput output)
 {
     const int nspin = device_values.size();
     const auto local_mgrid_num = info.get_local_mgrid_num();
@@ -37,9 +37,14 @@ void cal_rho_gpu_device(const GintInfo &info, const HContainer<double> &layout,
         return;
     }
     std::vector<CudaMemWrapper<double>> rho_d_vec(nspin);
-    for (auto &spin : rho_d_vec)
+    for (int is = 0; is < nspin; ++is)
     {
-        spin = CudaMemWrapper<double>(local_mgrid_num, 0, false);
+        rho_d_vec[is] = CudaMemWrapper<double>(local_mgrid_num, 0, false);
+        if (output == DensityOutput::accumulate)
+        {
+            CHECK_CUDA(cudaMemcpy(rho_d_vec[is].get_device_ptr(), rho[is],
+                                  local_mgrid_num * sizeof(double), cudaMemcpyHostToDevice));
+        }
     }
 #pragma omp parallel num_threads(info.get_streams_num())
     {
@@ -84,7 +89,7 @@ void cal_rho_gpu_device(const GintInfo &info, const HContainer<double> &layout,
     }
 }
 
-template void cal_rho_gpu(const GintInfo &, const HContainer<double> &, const std::vector<const double *> &, double **, bool);
-template void cal_rho_gpu(const GintInfo &, const HContainer<double> &, const std::vector<const float *> &, double **, bool);
-template void cal_rho_gpu_device(const GintInfo &, const HContainer<double> &, const std::vector<const double *> &, double **, bool);
+template void cal_rho_gpu(const GintInfo &, const HContainer<double> &, const std::vector<const double *> &, double **, bool, DensityOutput);
+template void cal_rho_gpu(const GintInfo &, const HContainer<double> &, const std::vector<const float *> &, double **, bool, DensityOutput);
+template void cal_rho_gpu_device(const GintInfo &, const HContainer<double> &, const std::vector<const double *> &, double **, bool, DensityOutput);
 } // namespace ModuleGint

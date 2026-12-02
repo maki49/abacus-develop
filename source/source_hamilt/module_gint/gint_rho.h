@@ -10,7 +10,7 @@ namespace ModuleGint
 std::vector<HContainer<double>> prepare_grid_dm(const GintInfo &info,
                                                 const std::vector<HContainer<double> *> &dm, int nspin);
 void cal_gint_rho_local(const GintInfo &info, const std::vector<HContainer<double>> &dm,
-                        double **rho, bool is_dm_symm);
+                        double **rho, bool is_dm_symm, DensityOutput output);
 } // namespace ModuleGint
 
 #endif

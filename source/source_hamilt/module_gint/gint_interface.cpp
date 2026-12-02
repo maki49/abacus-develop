@@ -1,4 +1,5 @@
 #include "gint_interface.h"
+#include <algorithm>
 #include "gint_drho.h"
 #include "gint_rho.h"
 #include "gint_fvl_meta.h"
@@ -98,25 +99,37 @@ void cal_gint_drho(
     gint_drho.cal_gint();
 }
 
-static void integrate_tau(const GintInfo &info, const std::vector<HContainer<double>> &local,
-                          double **tau, double **rho)
+static void integrate_densities(const GintInfo &info, const std::vector<HContainer<double>> &local,
+                          double **tau, double **rho, DensityOutput output)
 {
+    if (!tau)
+    {
+        cal_gint_rho_local(info, local, rho, true, output);
+        return;
+    }
 #ifdef __CUDA
     if (info.use_gpu())
     {
         // Tau always uses fp64. Only fp32 rho needs its own converted device buffer.
         if (rho && info.get_exec_precision() == GintPrecision::fp32)
         {
-            cal_gint_rho_local(info, local, rho, true);
+            cal_gint_rho_local(info, local, rho, true, output);
             rho = nullptr;
         }
-        cal_tau_gpu_local(info, local, tau, rho);
+        cal_tau_gpu_local(info, local, tau, rho, output);
         return;
     }
 #endif
     if (rho)
     {
-        cal_gint_rho_local(info, local, rho, true);
+        cal_gint_rho_local(info, local, rho, true, output);
+    }
+    if (output == DensityOutput::overwrite)
+    {
+        for (std::size_t is = 0; is < local.size(); ++is)
+        {
+            std::fill_n(tau[is], info.get_local_mgrid_num(), 0.0);
+        }
     }
     cal_tau_local(info, local, tau);
 }
@@ -126,7 +139,7 @@ void cal_gint_rho_tau(const std::vector<HContainer<double> *> &dm_vec, int nspin
     ModuleBase::timer::start("Gint", "cal_gint_rho_tau");
     const auto &info = Gint::get_gint_info();
     const auto local = prepare_grid_dm(info, dm_vec, nspin);
-    integrate_tau(info, local, tau, rho);
+    integrate_densities(info, local, tau, rho, DensityOutput::overwrite);
     ModuleBase::timer::end("Gint", "cal_gint_rho_tau");
 }
 
@@ -135,7 +148,7 @@ void cal_gint_tau(const std::vector<HContainer<double> *> &dm_vec, const int nsp
     ModuleBase::timer::start("Gint", "cal_gint_tau");
     const auto &info = Gint::get_gint_info();
     const auto local = prepare_grid_dm(info, dm_vec, nspin);
-    integrate_tau(info, local, tau, nullptr);
+    integrate_densities(info, local, tau, nullptr, DensityOutput::accumulate);
     ModuleBase::timer::end("Gint", "cal_gint_tau");
 }
 

@@ -3,6 +3,7 @@
 #include "phi_operator.h"
 #include "source_base/timer.h"
 #include "gint_interface.h"
+#include <algorithm>
 #ifdef __CUDA
 #include "gint_rho_gpu.h"
 #endif
@@ -12,15 +13,22 @@ namespace ModuleGint
 
 template <typename Real>
 static void contract_rho(const GintInfo &info, const HContainer<double> &layout,
-                         const std::vector<const Real *> &values, double **rho, bool is_dm_symm)
+                         const std::vector<const Real *> &values, double **rho, bool is_dm_symm, DensityOutput output)
 {
 #ifdef __CUDA
     if (info.use_gpu())
     {
-        cal_rho_gpu(info, layout, values, rho, is_dm_symm);
+        cal_rho_gpu(info, layout, values, rho, is_dm_symm, output);
         return;
     }
 #endif
+    if (output == DensityOutput::overwrite)
+    {
+        for (std::size_t is = 0; is < values.size(); ++is)
+        {
+            std::fill_n(rho[is], info.get_local_mgrid_num(), 0.0);
+        }
+    }
 #pragma omp parallel
     {
         PhiOperator phi_op;
@@ -54,6 +62,12 @@ static void contract_rho(const GintInfo &info, const HContainer<double> &layout,
 void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,
                         const std::vector<const double *> &values, double **rho, bool is_dm_symm)
 {
+    cal_gint_rho_local(info, layout, values, rho, is_dm_symm, DensityOutput::accumulate);
+}
+
+void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,
+                        const std::vector<const double *> &values, double **rho, bool is_dm_symm, DensityOutput output)
+{
     ModuleBase::timer::start("Gint", "cal_gint_rho_local");
     if (info.get_exec_precision() == GintPrecision::fp32)
     {
@@ -68,11 +82,11 @@ void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,
             }
             data[is] = converted[is].data();
         }
-        contract_rho(info, layout, data, rho, is_dm_symm);
+        contract_rho(info, layout, data, rho, is_dm_symm, output);
     }
     else
     {
-        contract_rho(info, layout, values, rho, is_dm_symm);
+        contract_rho(info, layout, values, rho, is_dm_symm, output);
     }
     ModuleBase::timer::end("Gint", "cal_gint_rho_local");
 }
@@ -90,14 +104,14 @@ std::vector<HContainer<double>> prepare_grid_dm(const GintInfo &info,
 }
 
 void cal_gint_rho_local(const GintInfo &info, const std::vector<HContainer<double>> &dm,
-                        double **rho, bool is_dm_symm)
+                        double **rho, bool is_dm_symm, DensityOutput output)
 {
     std::vector<const double *> values;
     for (const auto &spin : dm)
     {
         values.push_back(spin.get_wrapper());
     }
-    cal_gint_rho_local(info, dm.front(), values, rho, is_dm_symm);
+    cal_gint_rho_local(info, dm.front(), values, rho, is_dm_symm, output);
 }
 
 void cal_gint_rho(const GintInfo &info, const std::vector<HContainer<double> *> &dm,
@@ -105,7 +119,7 @@ void cal_gint_rho(const GintInfo &info, const std::vector<HContainer<double> *> 
 {
     ModuleBase::timer::start("Gint", "cal_gint_rho");
     const auto local = prepare_grid_dm(info, dm, nspin);
-    cal_gint_rho_local(info, local, rho, is_dm_symm);
+    cal_gint_rho_local(info, local, rho, is_dm_symm, DensityOutput::accumulate);
     ModuleBase::timer::end("Gint", "cal_gint_rho");
 }
 } // namespace ModuleGint

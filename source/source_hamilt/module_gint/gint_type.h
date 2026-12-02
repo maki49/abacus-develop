@@ -7,6 +7,12 @@
 
 namespace ModuleGint
 {
+enum class DensityOutput
+{
+    overwrite,
+    accumulate
+};
+
 using Matrix3 = ModuleBase::Matrix3;
 using Vec3d = ModuleBase::Vector3<double>;
 using Vec3i = ModuleBase::Vector3<int>;

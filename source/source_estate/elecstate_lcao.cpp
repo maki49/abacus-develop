@@ -34,26 +34,10 @@ void ElecStateLCAO<double>::dm2rho(std::vector<double*> pexsi_DM,
     }
     dm->cal_dmr(-1);
 
-    for (int is = 0; is < nspin; is++)
-    {
-        ModuleBase::GlobalFunc::ZEROS(this->charge->rho[is],
-                                      this->charge->nrxx); // mohan 2009-11-10
-    }
-
     ModuleBase::GlobalFunc::NOTE("Calculate the charge on real space grid!");
+    double **tau = XC_Functional::get_ked_flag() ? this->charge->kin_r : nullptr;
     const auto &dmr = dm->get_dmr_vec();
-    if (XC_Functional::get_ked_flag())
-    {
-        for (int is = 0; is < nspin; is++)
-        {
-            ModuleBase::GlobalFunc::ZEROS(this->charge->kin_r[is], this->charge->nrxx);
-        }
-        ModuleGint::cal_gint_rho_tau(dmr, nspin, this->charge->rho, this->charge->kin_r);
-    }
-    else
-    {
-        ModuleGint::cal_gint_rho(dmr, nspin, this->charge->rho);
-    }
+    ModuleGint::cal_gint_rho_tau(dmr, nspin, this->charge->rho, tau);
 
     this->charge->renormalize_rho(PARAM.inp.nelec, omega);
 

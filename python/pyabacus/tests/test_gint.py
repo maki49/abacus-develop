@@ -124,9 +124,14 @@ def test_density_projection_and_cell_images(orbitals):
         GridIntegrator(lattice, sites, [0, -1], orbitals, mesh)
 
 
-def test_empty_grid_matrix(orbitals):
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_empty_grid_matrix(orbitals, device):
+    from pyabacus.ModuleGint import cuda_available
+
+    if device == "cuda" and not cuda_available():
+        pytest.skip("requires the CUDA Gint backend and a CUDA device")
     mesh = (2, 2, 2)
-    grid = GridIntegrator(100 * np.eye(3), [[24., 24., 24.]], [0], orbitals, mesh)
+    grid = GridIntegrator(100 * np.eye(3), [[24., 24., 24.]], [0], orbitals, mesh, device=device)
     field = np.ones(mesh)
     assert grid.block_layout == ()
     np.testing.assert_array_equal(grid.cal_gint_vl(field), np.empty(0))

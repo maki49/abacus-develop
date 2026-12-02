@@ -31,7 +31,7 @@ void cal_gint_vl_metagga(const double *vr_eff, const double *vfork, HContainer<d
 void cal_gint_vl_metagga(
     std::vector<const double *> vr_eff, std::vector<const double *> vofk, HContainer<std::complex<double>> *hR);
 
-// Contract the real AO density matrices onto the local grid (one output per spin).
+// Add the real AO density matrices to the local grid density (one output per spin).
 void cal_gint_rho(
     const GintInfo &info,
     const std::vector<HContainer<double> *> &dm_vec,
@@ -49,6 +49,9 @@ void cal_gint_rho(
 // Input storage is borrowed for the duration of the call.
 void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,
                         const std::vector<const double *> &values, double **rho, bool is_dm_symm);
+void cal_gint_rho_local(const GintInfo &info, const HContainer<double> &layout,
+                        const std::vector<const double *> &values, double **rho, bool is_dm_symm,
+                        DensityOutput output);
 
 // gradient density on the grid:
 //   [grad rho]_{x,y,z}[is](ir) += sum_{Kk,Ll} D[Kk,Ll] (grad phi_Kk) phi_Ll
@@ -60,9 +63,11 @@ void cal_gint_drho(
     double **drho_y,
     double **drho_z);
 
-// Ground-state rho and kinetic density from one redistribution of the symmetric DM.
+// Overwrite the requested ground-state densities after one redistribution of the symmetric DM.
+// Either rho or tau may be null when only the other density is needed.
 void cal_gint_rho_tau(const std::vector<HContainer<double> *> &dm_vec, int nspin, double **rho, double **tau);
 
+// Add the kinetic density to the caller's local grid.
 void cal_gint_tau(const std::vector<HContainer<double> *> &dm_vec, const int nspin, double **tau);
 
 // Borrow each spin buffer in the contiguous grid layout for this call.

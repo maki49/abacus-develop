@@ -8,7 +8,7 @@ namespace ModuleGint
 {
 // If rho is supplied, both fp64 kernels consume the same uploaded DM.
 void cal_tau_gpu_local(const GintInfo &info, const std::vector<HContainer<double>> &dm,
-                       double **kin, double **rho);
+                       double **kin, double **rho, DensityOutput output);
 } // namespace ModuleGint
 
 #endif
